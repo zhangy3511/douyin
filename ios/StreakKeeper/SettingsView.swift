@@ -40,7 +40,7 @@ struct SettingsView: View {
             lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
             refreshNotificationStatus()
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSProcessInfoPowerStateDidChange)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name.NSProcessInfoPowerStateDidChange)) { _ in
             lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
         }
         .alert("重置今日已续标记？", isPresented: $confirmReset) {

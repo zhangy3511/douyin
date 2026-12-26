@@ -120,14 +120,11 @@ struct HomeView: View {
 
     @ViewBuilder
     private func heroCard(ui: AppUi, done: Int, total: Int, progress: CGFloat) -> some View {
-        let keepText: String
-        if ui.settings.keepAlive && ui.keepAliveActive {
-            keepText = "常驻运行中"
-        } else if ui.settings.keepAlive {
-            keepText = "常驻启动中"
-        } else {
-            keepText = "未开启常驻"
-        }
+        let keepText: String = {
+            if ui.settings.keepAlive && ui.keepAliveActive { return "常驻运行中" }
+            if ui.settings.keepAlive { return "常驻启动中" }
+            return "未开启常驻"
+        }()
         let title: String = {
             if ui.running { return ui.runningLabel.isEmpty ? "正在续火…" : ui.runningLabel }
             if ui.syncing { return "正在同步好友…" }
