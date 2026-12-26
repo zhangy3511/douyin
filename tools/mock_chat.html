@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Mock Douyin Chat</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -apple-system, "PingFang SC", sans-serif; background: #fff; overflow: hidden; }
+  * { box-sizing: border-box; }
+  #left { position: absolute; left: 0; top: 0; width: 340px; height: 660px; border-right: 1px solid #eee; background: #fafafa; }
+  #search { position: absolute; left: 12px; top: 12px; width: 300px; height: 32px; z-index: 60; }
+  #globalSearch { position: absolute; left: 520px; top: 12px; width: 240px; height: 32px; z-index: 60; }
+  #scroller { position: absolute; left: 0; top: 56px; width: 340px; height: 604px; overflow-y: auto; }
+  #spacer { position: relative; width: 100%; }
+  .conversationConversationItemwrapper { position: absolute; left: 0; width: 336px; height: 60px; display: flex; align-items: center; padding: 0 12px; cursor: pointer; border-bottom: 1px solid #f2f2f2; }
+  .conversationConversationItemwrapper:hover { background: #f0f0f0; }
+  .conversationConversationItemwrapper img { width: 40px; height: 40px; border-radius: 50%; margin-right: 10px; background: #ddd; }
+  .conversationConversationItemtitle { font-size: 14px; color: #222; white-space: nowrap; overflow: hidden; max-width: 200px; }
+  .TagNextToTitle { color: #ff6b33; font-size: 12px; margin-left: 8px; }
+  #searchResults { display: none; position: absolute; left: 10px; top: 48px; width: 300px; background: #fff; z-index: 80; border: 1px solid #ddd; box-shadow: 0 6px 20px rgba(0,0,0,.12); max-height: 420px; overflow-y: auto; }
+  .sr { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  .sr button { border: 0; background: #fe2c55; color: #fff; border-radius: 6px; padding: 6px 12px; font-size: 13px; }
+  .chatHeader { position: absolute; left: 420px; top: 18px; height: 30px; line-height: 30px; font-size: 16px; font-weight: 600; color: #222; z-index: 20; white-space: nowrap; }
+  #msgs { position: absolute; left: 360px; top: 66px; width: 760px; height: 520px; background: #f7f7f7; overflow: hidden; }
+  .bubble { display: inline-block; margin: 10px 0 0 20px; padding: 8px 12px; background: #fff; border-radius: 8px; font-size: 14px; clear: both; float: right; margin-right: 20px; }
+  #editorWrap { position: absolute; left: 360px; top: 608px; width: 760px; height: 56px; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+  #editor { position: absolute; left: 12px; top: 10px; width: 660px; min-height: 34px; line-height: 22px; outline: none; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+  #sendBtn { position: absolute; right: 10px; top: 12px; width: 64px; height: 32px; border: 0; border-radius: 6px; background: #fe2c55; color: #fff; font-size: 13px; }
+  #emptyTip { position: absolute; left: 480px; top: 300px; color: #bbb; font-size: 16px; z-index: 5; }
+  #ratelimit { display: none; position: absolute; left: 460px; top: 300px; padding: 16px 22px; background: #fff3e0; border: 1px solid #ffb74d; color: #e65100; z-index: 90; border-radius: 8px; font-size: 15px; }
+  #toast { display: none; position: absolute; left: 500px; top: 560px; z-index: 95; background: rgba(0,0,0,.75); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="left">
+  <input id="search" placeholder="搜索" autocomplete="off">
+  <div id="scroller"><div id="spacer"></div></div>
+  <div id="searchResults"></div>
+</div>
+<div id="emptyTip">选择一个会话开始聊天</div>
+<div class="chatHeader" id="chatHeader"></div>
+<div id="msgs"></div>
+<div id="editorWrap"><div id="editor" contenteditable="true"></div><button id="sendBtn">发送</button></div>
+<div id="ratelimit">操作太频繁，请稍后再试</div>
+<div id="toast"></div>
+<input id="globalSearch" placeholder="搜索" autocomplete="off">
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  if (params.get('login') === '1') {
+    document.body.innerHTML = '<div id="animate_qrcode_container" style="position:absolute;left:500px;top:120px;width:220px;height:220px;background:#eee;text-align:center;line-height:220px;font-size:18px">QR</div>'
+      + '<div style="position:absolute;left:520px;top:360px;font-size:18px;color:#333">扫码登录</div>';
+    return;
+  }
+  var ROW_H = 60;
+  var names = [];
+  // 相邻两份同名会话（用于测试「同名会话拦截」；虚拟列表只渲染可视窗口）
+  // 只搜得到A/B 只在搜索下拉里出现（不在会话列表），用于验证“搜索兜底”路径
+  var special = ['小满', '阿凯', '柚子', '重名好友', '重名好友'];
+  for (var i = 0; i < special.length; i++) names.push(special[i]);
+  for (var j = 1; j <= 78; j++) names.push('好友' + String(j).padStart(3, '0'));
+  var contacts = names.map(function (name, idx) {
+    return {
+      name: name,
+      streak: (idx * 7 + 3) % 97 + 1,
+      chat: true,
+      avatar: 'https://p3.douyinpic.com/aweme/100x100/' + idx + '.jpeg'
+    };
+  });
+  var scroller = document.getElementById('scroller');
+  var spacer = document.getElementById('spacer');
+  var editor = document.getElementById('editor');
+  var msgs = document.getElementById('msgs');
+  var header = document.getElementById('chatHeader');
+  var emptyTip = document.getElementById('emptyTip');
+  var current = null;
+  var TOTAL_H = contacts.length * ROW_H;
+  spacer.style.height = TOTAL_H + 'px';
+
+  function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function renderWindow() {
+    var top = scroller.scrollTop;
+    var start = Math.max(0, Math.floor(top / ROW_H) - 2);
+    var end = Math.min(contacts.length, start + Math.ceil(scroller.clientHeight / ROW_H) + 6);
+    var html = '';
+    for (var i = start; i < end; i++) {
+      var c = contacts[i];
+      html += '<div class="conversationConversationItemwrapper" data-idx="' + i + '" data-chat="' + (c.chat ? '1' : '0') + '" style="top:' + (i * ROW_H) + 'px">'
+        + '<img src="' + c.avatar + '" alt="">'
+        + '<div class="conversationConversationItemtitle">' + escapeHtml(c.name) + '</div>'
+        + '<span class="TagNextToTitle"><span class="abcstreak ' + (i === 0 ? 'commonStreaknormalText' : '') + '">🔥' + c.streak + '天</span></span></div>';
+    }
+    spacer.innerHTML = html;
+  }
+  scroller.addEventListener('scroll', renderWindow);
+  renderWindow();
+
+  scroller.addEventListener('click', function (ev) {
+    var row = ev.target.closest('.conversationConversationItemwrapper');
+    if (!row) return;
+    if (row.getAttribute('data-chat') !== '1') {
+      toast('该好友暂无可打开的会话（需搜索）');
+      return;
+    }
+    var c = contacts[Number(row.getAttribute('data-idx'))];
+    openChat(c.name);
+  });
+
+  function openChat(name) {
+    current = name;
+    header.textContent = name;
+    emptyTip.style.display = 'none';
+    msgs.innerHTML = '';
+    editor.textContent = '';
+    current = name;
+  }
+
+  function scrollToBottom() {
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function appendBubble(text) {
+    var d = document.createElement('div');
+    d.className = 'bubble';
+    d.textContent = text;
+    msgs.appendChild(d);
+    scrollToBottom();
+  }
+
+  function showRateLimit() {
+    var rl = document.getElementById('ratelimit');
+    rl.style.display = 'block';
+  }
+
+  var toastTimer = null;
+  function toast(text) {
+    var t = document.getElementById('toast');
+    t.textContent = text;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = 'none'; }, 1500);
+  }
+
+  function send() {
+    var text = (editor.innerText || editor.textContent || '').trim();
+    if (!text) return;
+    if (!current) { toast('请先选择会话'); return; }
+    if (text.indexOf('触发风控') >= 0) {
+      showRateLimit();
+      editor.textContent = '';
+      return;
+    }
+    var payload = JSON.stringify({ conversation: current, text: text });
+    var isXhr = text.indexOf('XHR测试') >= 0;
+    if (isXhr) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '/aweme/v1/web/im/message/send', true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.onload = function () {
+        var data = {};
+        try { data = JSON.parse(xhr.responseText); } catch (e) {}
+        if (data.status_code === 0) {
+          if (text.indexOf('@nobubble') < 0) appendBubble(text);
+        }
+        editor.textContent = '';
+      };
+      xhr.send(payload);
+      return;
+    }
+    fetch('/aweme/v1/web/im/message/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.status_code === 0) {
+        if (text.indexOf('@nobubble') < 0) appendBubble(text);
+      }
+      editor.textContent = '';
+    }).catch(function () { editor.textContent = ''; });
+  }
+
+  editor.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      send();
+    }
+  });
+  document.getElementById('sendBtn').addEventListener('click', send);
+
+  // 搜索（只匹配“只搜得到A/B”与“重名好友”）
+  var search = document.getElementById('search');
+  var box = document.getElementById('searchResults');
+  search.addEventListener('input', function () {
+    var q = (search.value || '').trim();
+    if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    var searchOnly = [
+      { name: '只搜得到A', streak: 39 }, { name: '只搜得到B', streak: 46 }
+    ];
+    var hits = searchOnly.filter(function (c) { return c.name.indexOf(q) >= 0; });
+    if (!hits.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.innerHTML = hits.map(function (c) {
+      return '<div class="sr"><span>' + escapeHtml(c.name) + '</span><button data-open="' + escapeHtml(c.name) + '">发消息</button></div>';
+    }).join('');
+    box.style.display = 'block';
+  });
+  box.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-open]');
+    if (!b) return;
+    var name = b.getAttribute('data-open');
+    box.style.display = 'none';
+    search.value = '';
+    openChat(name);
+    toast('已通过搜索打开 ' + name);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Android
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/captures/
+*.apk
+# iOS
+ios/build/
+ios/DerivedData/
+ios/StreakKeeper.xcodeproj/
+ios/.xcodegen/
+# 杂项
+.DS_Store
+__pycache__/
+*.pyc
+dist/
