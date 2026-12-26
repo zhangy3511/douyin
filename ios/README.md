@@ -132,4 +132,4 @@ pip install tree_sitter tree_sitter_swift
 python3 tools/check_swift_syntax.py
 ```
 
-> 说明：源码在 Linux 沙箱编写，本地没有 macOS/Xcode，因此**未在本地实机编译**；15 个 Swift 文件通过 tree-sitter 语法校验，共享 JS 引擎通过 18 项自动化测试，Android 端 14 项测试通过。iOS 首次编译在 Xcode / GitHub Actions 完成，如遇 SDK 差异按上表处理。
+> 说明：源码在 Linux 沙箱编写，本地没有 macOS/Xcode，因此**未在本地实机编译**；15 个 Swift 文件通过 tree-sitter 语法校验，共享 JS 引擎通过 20 项自动化测试，Android 端 14 项测试通过。iOS 首次编译在 Xcode / GitHub Actions 完成，如遇 SDK 差异按上表处理。

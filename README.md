@@ -90,7 +90,7 @@ StreakKeeper/
 ├─ shared/automation.js          # 唯一源脚本（复制到 Android assets 与 iOS 资源）
 ├─ tools/
 │  ├─ mock_chat.html             # 高仿真抖音私信页（82 会话、搜索兜底、风控、失败注入等）
-│  ├─ test_automation.py         # Playwright 引擎测试（18 项）
+│  ├─ test_automation.py         # Playwright 引擎测试（20 项）
 │  ├─ build_ios_ipa.sh           # macOS 本机 / CI 构建未签名 IPA
 │  └─ check_swift_syntax.py      # Swift 语法校验（tree-sitter）
 ├─ android/                      # Android 工程（AGP 8.7 / Kotlin 2.0 / Compose）
@@ -185,7 +185,7 @@ python3 tools/test_automation.py     # 需要 playwright 与 chromium
 
 | 范围 | 结果 | 命令 |
 | --- | --- | --- |
-| 共享 JS 引擎（Playwright + 本地 mock 私信页） | **18 / 18 通过** | `python3 tools/test_automation.py` |
+| 共享 JS 引擎（Playwright + 本地 mock 私信页） | **20 / 20 通过** | `python3 tools/test_automation.py` |
 | Android 单元测试（Robolectric：逻辑 12 + 冒烟 1 + 截图 1） | **14 / 14 通过**，`assembleDebug` 成功 | `cd android && ./gradlew testDebugUnitTest assembleDebug` |
 | Android 界面截图（Robolectric 原生图形渲染） | 7 张，已人工核对 | 同上（或 `-Dstreak.shots=<目录>`） |
 | iOS Swift 语法（tree-sitter） | 15 个文件全部通过；**本地未编译** | `python3 tools/check_swift_syntax.py` |
