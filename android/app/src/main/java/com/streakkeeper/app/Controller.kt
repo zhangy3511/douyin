@@ -192,6 +192,16 @@ class StreakController(private val app: StreakApp) {
         updateSettings(_ui.value.settings.copy(gapMinSeconds = min, gapMaxSeconds = max))
     }
 
+    /** 切换「允许重复发送」：开启后同一天内已续过的好友也会再次发送。 */
+    fun setRepeatSend(enabled: Boolean) {
+        updateSettings(_ui.value.settings.copy(repeatSend = enabled))
+        addLog(
+            if (enabled) "已开启重复发送：同一天内可以再次发给已续过的好友"
+            else "已关闭重复发送：今日已续的好友当天不再重复发送",
+            "info",
+        )
+    }
+
     /** 切换常驻模式：持久化并立即启动/停止前台服务。 */
     fun setKeepAlive(enabled: Boolean) {
         updateSettings(_ui.value.settings.copy(keepAlive = enabled))
@@ -288,8 +298,9 @@ class StreakController(private val app: StreakApp) {
 
             val now = LocalDateTime.now()
             val allSelected = _ui.value.friends.filter { it.selected }
-            skipped = allSelected.count { Planner.isDoneToday(it, now) }
-            val targets = allSelected.filter { !Planner.isDoneToday(it, now) }
+            val pick = Planner.pickTargets(allSelected, _ui.value.settings, now)
+            skipped = pick.skipped
+            val targets = pick.targets
             if (targets.isEmpty()) {
                 val note = when {
                     allSelected.isEmpty() -> "还没有勾选要续火的好友，请到「好友」页同步并勾选"
@@ -297,6 +308,9 @@ class StreakController(private val app: StreakApp) {
                 }
                 finish(summary(date, kind, "no_targets", okNames, failed, skipped, note, startedAt), manual)
                 return
+            }
+            if (_ui.value.settings.repeatSend && skipped > 0) {
+                addLog("已开启重复发送：本轮仍会发给今日已续的 $skipped 位好友", "info")
             }
 
             val s = _ui.value.settings

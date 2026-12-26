@@ -143,6 +143,7 @@ fun HomeScreen(
                                 !ui.settings.autoEnabled -> "自动续火已关闭"
                                 !ui.loggedIn || ui.loginNeeded -> "登录已失效，需要重新登录"
                                 total == 0 -> "还没有勾选要给谁续火"
+                                ui.settings.repeatSend && done >= total -> "已开启重复发送 · 可再次发送"
                                 done >= total -> "今天选中的好友都已发送 🔥"
                                 else -> "还有 ${total - done} 位好友等今天发送"
                             },

@@ -157,6 +157,7 @@ fun AppRoot(app: StreakApp) {
                         onJitter = { app.controller.setJitter(it) },
                         onMessages = { app.controller.setMessages(it) },
                         onGap = { a, b -> app.controller.setGap(a, b) },
+                        onRepeatSend = { app.controller.setRepeatSend(it) },
                         onKeepAlive = { app.controller.setKeepAlive(it) },
                         onRequestNotification = {
                             if (Build.VERSION.SDK_INT >= 33) {

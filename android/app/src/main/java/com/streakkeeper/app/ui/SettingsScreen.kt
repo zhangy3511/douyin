@@ -47,6 +47,7 @@ fun SettingsScreen(
     onJitter: (Int) -> Unit,
     onMessages: (List<String>) -> Unit,
     onGap: (Int, Int) -> Unit,
+    onRepeatSend: (Boolean) -> Unit,
     onKeepAlive: (Boolean) -> Unit,
     onRequestNotification: () -> Unit,
     onBatterySettings: () -> Unit,
@@ -80,11 +81,29 @@ fun SettingsScreen(
                 onCheckedChange = onAutoEnabled,
             )
             Divider()
+            SwitchRow(
+                title = "允许重复发送",
+                subtitle = if (s.repeatSend) {
+                    "已开启：同一天内已续过的好友也会再次发送（点「立即续火」或自动任务再次执行时不再跳过）"
+                } else {
+                    "已关闭：今天续过的好友当天不会重复发送；开启后每次执行都会重新发给所有已勾选好友"
+                },
+                checked = s.repeatSend,
+                onCheckedChange = onRepeatSend,
+            )
+            if (s.repeatSend) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "提示：频繁重复发送更容易触发抖音风控，建议只对确实需要补发的少数好友开启。",
+                    color = FkOrangeText, fontSize = 11.sp, lineHeight = 16.sp,
+                )
+            }
+            Divider()
             TimeRow(s, enabled = s.autoEnabled, onTime = onTime)
             Divider()
             StepperRow(
                 title = "随机延迟",
-                subtitle = "在设定时间后随机等待 0–${s.jitterMinutes} 分钟再开始（避免整点机械发送）",
+                subtitle = "设定时间后随机等待 0–${s.jitterMinutes} 分钟再开始",
                 valueText = "${s.jitterMinutes} 分钟",
                 canMinus = s.jitterMinutes > 0,
                 canPlus = s.jitterMinutes < 60,
@@ -214,7 +233,7 @@ fun SettingsScreen(
             onDismissRequest = { confirmReset = false },
             containerColor = FkCardBg,
             title = { Text("重置今日已续标记？", color = FkTextMain, fontWeight = FontWeight.Bold) },
-            text = { Text("会把所有好友的「今日已续」状态清空，方便你手动重新发送一次。自动任务今天不会因此重复执行；已发出的消息不会被撤回。", color = FkTextSecondary, fontSize = 13.sp, lineHeight = 19.sp) },
+            text = { Text("会把所有好友的「今日已续」状态清空，方便你手动重新发送一次。若已开启「允许重复发送」，无需重置即可再次点「立即续火」；自动任务今天不会因此重复执行；已发出的消息不会被撤回。", color = FkTextSecondary, fontSize = 13.sp, lineHeight = 19.sp) },
             confirmButton = {
                 TextButton(onClick = { confirmReset = false; onResetToday() }) { Text("重置", color = FkFlame, fontWeight = FontWeight.Bold) }
             },
@@ -257,7 +276,7 @@ private fun TimeRow(s: AppSettings, enabled: Boolean, onTime: (Int, Int) -> Unit
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f)) {
             Text("发送时间", color = FkTextMain, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("每天 ${s.hour.toString().padStart(2, '0')}:${s.minute.toString().padStart(2, '0')} 起，随机延迟 ${s.jitterMinutes} 分钟内触发", color = FkTextSecondary, fontSize = 11.sp, lineHeight = 16.sp)
+            Text("每天 ${s.hour.toString().padStart(2, '0')}:${s.minute.toString().padStart(2, '0')} 起，随机延迟 0–${s.jitterMinutes} 分钟", color = FkTextSecondary, fontSize = 11.sp, lineHeight = 16.sp)
         }
         Spacer(Modifier.width(6.dp))
         SmallStepper(
@@ -287,7 +306,7 @@ private fun StepperRow(
             Text(subtitle, color = FkTextSecondary, fontSize = 11.sp, lineHeight = 16.sp)
         }
         Spacer(Modifier.width(8.dp))
-        SmallStepper(value = valueText, enabled = true, canMinus = canMinus, canPlus = canPlus, onMinus = onMinus, onPlus = onPlus, width = 82.dp)
+        SmallStepper(value = valueText, enabled = true, canMinus = canMinus, canPlus = canPlus, onMinus = onMinus, onPlus = onPlus, width = 98.dp)
     }
 }
 

@@ -95,6 +95,7 @@ class ScreenshotTest {
     @Test
     fun renderScreens() {
         val ui = fakeUi()
+        val repeatUi = ui.copy(settings = ui.settings.copy(repeatSend = true))
         var screen by mutableStateOf("home")
         composeRule.setContent {
             StreakTheme {
@@ -102,13 +103,21 @@ class ScreenshotTest {
                     key(screen) {
                         when (screen) {
                             "home" -> HomeScreen(ui, {}, {}, {}, {}, Modifier.fillMaxSize())
+                            "home_repeat" -> HomeScreen(repeatUi, {}, {}, {}, {}, Modifier.fillMaxSize())
                             "home_login" -> HomeScreen(ui.copy(loggedIn = false, loginNeeded = true, lastRun = null), {}, {}, {}, {}, Modifier.fillMaxSize())
                             "friends" -> FriendsScreen(ui, {}, {}, {}, {}, Modifier.fillMaxSize())
+                            "friends_repeat" -> FriendsScreen(repeatUi, {}, {}, {}, {}, Modifier.fillMaxSize())
                             "logs" -> LogsScreen(ui, {}, Modifier.fillMaxSize())
                             "settings" -> SettingsScreen(
                                 ui = ui,
                                 onAutoEnabled = {}, onTime = { _, _ -> }, onJitter = {}, onMessages = {}, onGap = { _, _ -> },
-                                onKeepAlive = {}, onRequestNotification = {}, onBatterySettings = {}, onAppSettings = {},
+                                onRepeatSend = {}, onKeepAlive = {}, onRequestNotification = {}, onBatterySettings = {}, onAppSettings = {},
+                                onResetToday = {}, onClearLogs = {}, modifier = Modifier.fillMaxSize(),
+                            )
+                            "settings_repeat" -> SettingsScreen(
+                                ui = repeatUi,
+                                onAutoEnabled = {}, onTime = { _, _ -> }, onJitter = {}, onMessages = {}, onGap = { _, _ -> },
+                                onRepeatSend = {}, onKeepAlive = {}, onRequestNotification = {}, onBatterySettings = {}, onAppSettings = {},
                                 onResetToday = {}, onClearLogs = {}, modifier = Modifier.fillMaxSize(),
                             )
                             else -> Box(Modifier.fillMaxSize().background(FkPageBg))
@@ -119,14 +128,17 @@ class ScreenshotTest {
         }
 
         capture("android_home")
+        screen = "home_repeat"; capture("android_home_repeat")
         screen = "home_login"; capture("android_home_login")
         screen = "friends"; capture("android_friends")
+        screen = "friends_repeat"; capture("android_friends_repeat")
         screen = "logs"; capture("android_logs")
         screen = "settings"; capture("android_settings")
         composeRule.onRoot().performTouchInput { swipeUp(startY = bottom * 0.8f, endY = top + 100f, durationMillis = 400) }
         capture("android_settings_more")
         composeRule.onRoot().performTouchInput { swipeUp(startY = bottom * 0.8f, endY = top + 100f, durationMillis = 400) }
         capture("android_settings_bottom")
+        screen = "settings_repeat"; capture("android_settings_repeat")
     }
 
     private fun capture(name: String) {

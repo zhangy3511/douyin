@@ -23,7 +23,7 @@
 | --- | --- | --- | --- |
 | ![首页](docs/screenshots/android_home.png) | ![登录提示](docs/screenshots/android_home_login.png) | ![好友](docs/screenshots/android_friends.png) | ![设置](docs/screenshots/android_settings.png) |
 
-更多截图见 `docs/screenshots/`（记录页、设置页更多/底部）。iOS 版沿用同一套视觉与信息结构（暖白底 `#F7F2EC` + 火焰橙 `#FF6B33`），但本环境没有 macOS，未生成 iOS 截图。
+更多截图见 `docs/screenshots/`（记录页、设置页更多/底部，以及开启「允许重复发送」后的首页/好友/设置页 `*_repeat.png`）。iOS 版沿用同一套视觉与信息结构（暖白底 `#F7F2EC` + 火焰橙 `#FF6B33`），但本环境没有 macOS，未生成 iOS 截图。
 
 ## 工作原理
 
@@ -114,13 +114,19 @@ StreakKeeper/
 5. 到「设置」确认发送时间、随机延迟、文案、发送间隔；确认「常驻模式」开启。
 6. 建议先点一次「立即续火」用小号验证整条链路；之后每天到点会自动执行，结果写入「记录」并推送通知。
 
+**重复发送（Android 设置页 · 可选）**
+
+- 「设置 → 允许重复发送」默认关闭：当天已续过的好友会被跳过，不会重复发送。
+- 开启后，同一天内每次点「立即续火」都会重新发给全部已勾选好友（已续过的也照常发送；首页与好友页会显示「可再次发送」）。自动任务仍保持每天触发一次，需要再发一次时手动点「立即续火」即可。
+- 随机延迟、发送间隔、文案轮换与发送校验逻辑不变。频繁重复发送更容易触发抖音风控，建议只在确实需要补发时开启。
+
 **自己构建**
 
 ```bash
 cd android
 # 需要 JDK 17、Android SDK（platform 35 + build-tools）
 ./gradlew assembleDebug          # 产物：app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest      # 14 项 Robolectric 单测（逻辑 + 冒烟 + 截图）
+./gradlew testDebugUnitTest      # 15 项 Robolectric 单测（逻辑 + 冒烟 + 截图）
 ```
 
 **保活清单（决定能否锁屏自动续火）**

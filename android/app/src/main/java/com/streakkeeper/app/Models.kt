@@ -60,6 +60,7 @@ data class AppSettings(
     val gapMinSeconds: Int = 8,
     val gapMaxSeconds: Int = 15,
     val keepAlive: Boolean = true,
+    val repeatSend: Boolean = false, // 允许重复发送：同一天内已续过的好友再次执行时照常发送
     val lastAutoDate: String = "",   // yyyy-MM-dd：自动任务今天是否已经尝试过
 ) {
     fun toJson(): JSONObject = JSONObject()
@@ -71,6 +72,7 @@ data class AppSettings(
         .put("gapMinSeconds", gapMinSeconds)
         .put("gapMaxSeconds", gapMaxSeconds)
         .put("keepAlive", keepAlive)
+        .put("repeatSend", repeatSend)
         .put("lastAutoDate", lastAutoDate)
 
     companion object {
@@ -91,6 +93,7 @@ data class AppSettings(
                 gapMinSeconds = o.optInt("gapMinSeconds", 8).coerceIn(2, 120),
                 gapMaxSeconds = o.optInt("gapMaxSeconds", 15).coerceIn(2, 180),
                 keepAlive = o.optBoolean("keepAlive", true),
+                repeatSend = o.optBoolean("repeatSend", false),
                 lastAutoDate = o.optString("lastAutoDate", ""),
             )
         }
@@ -174,6 +177,9 @@ data class AppUi(
     val selectedCount: Int get() = friends.count { it.selected }
 }
 
+/** 一轮续火的目标好友与跳过数量（默认跳过今日已续；开启重复发送后全部发送）。 */
+data class TargetPick(val targets: List<Friend>, val skipped: Int)
+
 /** 纯逻辑：时间、随机延迟、文案、今日是否已续。不依赖 Android，可直接单测。 */
 object Planner {
     private val clockFmt = DateTimeFormatter.ofPattern("HH:mm")
@@ -190,6 +196,21 @@ object Planner {
 
     fun isDoneToday(friend: Friend, now: LocalDateTime = LocalDateTime.now()): Boolean =
         friend.lastSentAt > 0L && friend.lastStatus == "ok" && dateKey(friend.lastSentAt) == todayKey(now)
+
+    /**
+     * 选出本轮要发送的好友。
+     * - 默认：跳过今天已经续过的好友，避免同一天重复发送。
+     * - settings.repeatSend = true：所有已勾选好友都发送，即使今天已经续过。
+     */
+    fun pickTargets(
+        selected: List<Friend>,
+        settings: AppSettings,
+        now: LocalDateTime = LocalDateTime.now(),
+    ): TargetPick {
+        if (settings.repeatSend) return TargetPick(selected, 0)
+        val skipped = selected.count { isDoneToday(it, now) }
+        return TargetPick(selected.filter { !isDoneToday(it, now) }, skipped)
+    }
 
     fun effectiveMessages(settings: AppSettings): List<String> =
         settings.messages.map { it.trim() }.filter { it.isNotEmpty() }.ifEmpty { listOf(DEFAULT_MSG) }

@@ -83,6 +83,13 @@ fun FriendsScreen(
                         modifier = Modifier.clickable(enabled = !busy) { onAll(true) }.padding(horizontal = 8.dp, vertical = 6.dp),
                     )
                 }
+                if (ui.settings.repeatSend) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "已开启重复发送：再次点「立即续火」会重新发给全部已勾选好友",
+                        color = FkOrangeText, fontSize = 11.sp, lineHeight = 16.sp,
+                    )
+                }
             }
         }
         if (ui.friends.isEmpty()) {
@@ -113,6 +120,7 @@ fun FriendsScreen(
                     friend = friend,
                     colorIndex = index,
                     doneToday = Planner.isDoneToday(friend, now),
+                    repeatSend = ui.settings.repeatSend,
                     enabled = !busy,
                     onToggle = { onToggle(friend.name) },
                     onEdit = { onEditMessage(friend.name) },
@@ -127,6 +135,7 @@ private fun FriendRow(
     friend: Friend,
     colorIndex: Int,
     doneToday: Boolean,
+    repeatSend: Boolean,
     enabled: Boolean,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
@@ -165,7 +174,8 @@ private fun FriendRow(
                 Spacer(Modifier.height(3.dp))
                 Text(
                     when {
-                        doneToday -> "今日已续" + (if (friend.lastSentAt > 0) " · " + Planner.formatTime(friend.lastSentAt) else "")
+                        doneToday -> "今日已续" + (if (friend.lastSentAt > 0) " · " + Planner.formatTime(friend.lastSentAt) else "") +
+                            (if (repeatSend) " · 可再次发送" else "")
                         friend.lastStatus == "failed" -> "今天还没续上 · 上次失败"
                         else -> "今天还没续"
                     },

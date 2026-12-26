@@ -107,6 +107,27 @@ class AppLogicTest {
     }
 
     @Test
+    fun pickTargets_skipsDoneToday_unlessRepeatSend() {
+        val sentToday = millis(LocalDateTime.of(2026, 12, 26, 0, 5))
+        val sentYesterday = millis(LocalDateTime.of(2026, 12, 25, 23, 0))
+        val done = Friend("小满", selected = true, lastStatus = "ok", lastSentAt = sentToday)
+        val pending = Friend("阿凯", selected = true)
+        val old = Friend("老周", selected = true, lastStatus = "ok", lastSentAt = sentYesterday)
+
+        val normal = Planner.pickTargets(listOf(done, pending, old), AppSettings(repeatSend = false), now)
+        assertEquals(listOf("阿凯", "老周"), normal.targets.map { it.name })
+        assertEquals(1, normal.skipped)
+
+        val repeat = Planner.pickTargets(listOf(done, pending, old), AppSettings(repeatSend = true), now)
+        assertEquals(listOf("小满", "阿凯", "老周"), repeat.targets.map { it.name })
+        assertEquals(0, repeat.skipped)
+
+        val none = Planner.pickTargets(emptyList(), AppSettings(repeatSend = true), now)
+        assertTrue(none.targets.isEmpty())
+        assertEquals(0, none.skipped)
+    }
+
+    @Test
     fun summaryLine_andStatusLabels() {
         val run = RunSummary(
             status = "partial",
@@ -135,7 +156,7 @@ class AppLogicTest {
         val s = AppSettings(
             autoEnabled = false, hour = 21, minute = 35, jitterMinutes = 30,
             messages = listOf("A", "B"), gapMinSeconds = 6, gapMaxSeconds = 12,
-            keepAlive = false, lastAutoDate = "2026-12-26",
+            keepAlive = false, repeatSend = true, lastAutoDate = "2026-12-26",
         )
         assertEquals(s, AppSettings.fromJson(s.toJson()))
 
@@ -160,7 +181,7 @@ class AppLogicTest {
         val settings = AppSettings(
             autoEnabled = false, hour = 21, minute = 35, jitterMinutes = 30,
             messages = listOf("A", "B"), gapMinSeconds = 6, gapMaxSeconds = 12,
-            keepAlive = false, lastAutoDate = "2026-12-26",
+            keepAlive = false, repeatSend = true, lastAutoDate = "2026-12-26",
         )
         val logs = listOf(RunLog(100L, "hello", "ok"), RunLog(200L, "world", "error"))
         val run = RunSummary(date = "2026-12-26", kind = "auto", status = "partial", okNames = listOf("小满"), failed = listOf("阿凯: 超时"), skipped = 1, finishedAt = 999L)
@@ -183,5 +204,7 @@ class AppLogicTest {
         assertEquals(listOf("x"), s.messages)
         val empty = AppSettings.fromJson(JSONObject().put("messages", JSONArray()))
         assertEquals(listOf("🔥 续火啦～"), empty.messages)
+        assertFalse(AppSettings.fromJson(JSONObject()).repeatSend)
+        assertTrue(AppSettings.fromJson(JSONObject().put("repeatSend", true)).repeatSend)
     }
 }
