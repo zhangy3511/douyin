@@ -66,7 +66,7 @@ class ScreenshotTest {
             RunLog(System.currentTimeMillis() - 20_000L, "✅ 老周：已续火（🔥 续火啦～）", "ok"),
             RunLog(System.currentTimeMillis() - 40_000L, "✅ 小满：已续火（早安，今天也要一起续火🔥）", "ok"),
             RunLog(System.currentTimeMillis() - 90_000L, "自动续火到点，开始执行", "info"),
-            RunLog(System.currentTimeMillis() - 7_200_000L, "已同步 8 位好友，其中火花好友 7 位；已勾选 6 位", "ok"),
+            RunLog(System.currentTimeMillis() - 7_200_000L, "已同步 8 位好友（不限火花，全部可勾选）；已勾选 6 位", "ok"),
         )
         val run = RunSummary(
             date = today, kind = "auto", status = "partial",

@@ -81,7 +81,6 @@ struct AppUi {
     var loginNeeded = false
 
     var selectedCount: Int { friends.filter { $0.selected }.count }
-    var selectedStreakFriends: Int { friends.filter { $0.selected && $0.streak > 0 }.count }
 }
 
 // MARK: - 纯逻辑（可单测）

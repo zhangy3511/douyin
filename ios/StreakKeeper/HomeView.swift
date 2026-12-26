@@ -132,8 +132,8 @@ struct HomeView: View {
             if !ui.settings.autoEnabled { return "自动续火已关闭" }
             if !ui.loggedIn || ui.loginNeeded { return "登录已失效，需要重新登录" }
             if total == 0 { return "还没有勾选要给谁续火" }
-            if done >= total { return "今天的火花全部点亮 🔥" }
-            return "还有 \(total - done) 位好友等今天点亮"
+            if done >= total { return "今天选中的好友都已发送 🔥" }
+            return "还有 \(total - done) 位好友等今天发送"
         }()
 
         VStack(alignment: .leading, spacing: 0) {
@@ -170,7 +170,7 @@ struct HomeView: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer().frame(height: 6)
-                    Text("已勾选 \(total) 位 · 火花好友 \(ui.selectedStreakFriends) 位")
+                    Text("已勾选 \(total) 位 · 好友共 \(ui.friends.count) 位")
                         .font(.system(size: 12))
                         .foregroundColor(.white.opacity(0.9))
                     Spacer().frame(height: 4)

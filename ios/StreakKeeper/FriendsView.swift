@@ -22,7 +22,7 @@ struct FriendsView: View {
                     Text("好友")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundColor(FK.textMain)
-                    Text("从抖音私信列表同步，勾选要自动续火花的人")
+                    Text("从抖音私信列表同步全部好友，勾选后自动发消息；不限是否有火花")
                         .font(.system(size: 12))
                         .foregroundColor(FK.textSecondary)
                 }
@@ -86,7 +86,7 @@ struct FriendsView: View {
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(FK.textMain)
                     Spacer().frame(height: 6)
-                    Text("先在首页（或右上角）点「登录抖音」完成扫码，再点「同步」从抖音私信列表读取好友与火花天数。同步不会发送任何消息。")
+                    Text("先在首页（或右上角）点「登录抖音」完成扫码，再点「同步」从抖音私信列表读取全部好友（有没有火花都会列出）。同步不会发送任何消息。")
                         .font(.system(size: 12))
                         .foregroundColor(FK.textSecondary)
                         .lineSpacing(3)
@@ -175,7 +175,7 @@ private struct FriendRow: View {
                             if friend.streak > 0 {
                                 Pill(text: "🔥 \(friend.streak)天", textColor: FK.flame, background: FK.flameBg)
                             } else {
-                                Pill(text: "暂无火花", textColor: FK.textTertiary, background: FK.softFill)
+                                Pill(text: "好友", textColor: FK.textSecondary, background: FK.softFill)
                             }
                             Spacer(minLength: 0)
                         }

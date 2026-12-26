@@ -471,7 +471,7 @@ class StreakController(private val app: StreakApp) {
             val merged = fresh.distinctBy { it.name }
             _ui.update { it.copy(friends = merged, loginNeeded = false) }
             store.saveFriends(merged)
-            addLog("已同步 ${merged.size} 位好友，其中火花好友 ${merged.count { it.streak > 0 }} 位；已勾选 ${merged.count { it.selected }} 位", "ok")
+            addLog("已同步 ${merged.size} 位好友（不限火花，全部可勾选）；已勾选 ${merged.count { it.selected }} 位", "ok")
             if (merged.isEmpty()) {
                 addLog("同步结果为空：请确认抖音私信列表有会话，或稍后重试", "warn")
             }

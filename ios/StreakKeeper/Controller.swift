@@ -507,7 +507,7 @@ final class StreakController: ObservableObject {
         ui.friends = fresh
         ui.loginNeeded = false
         store.saveFriends(fresh)
-        addLog("已同步 \(fresh.count) 位好友，其中火花好友 \(fresh.filter { $0.streak > 0 }.count) 位；已勾选 \(fresh.filter { $0.selected }.count) 位", "ok")
+        addLog("已同步 \(fresh.count) 位好友（不限火花，全部可勾选）；已勾选 \(fresh.filter { $0.selected }.count) 位", "ok")
         if fresh.isEmpty {
             addLog("同步结果为空：请确认抖音私信列表有会话，或稍后重试", "warn")
         }

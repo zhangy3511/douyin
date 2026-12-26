@@ -60,9 +60,10 @@
   for (var i = 0; i < special.length; i++) names.push(special[i]);
   for (var j = 1; j <= 78; j++) names.push('好友' + String(j).padStart(3, '0'));
   var contacts = names.map(function (name, idx) {
+    var plain = name.indexOf('好友') === 0 && idx % 4 === 0; // 一部分普通好友没有火花
     return {
       name: name,
-      streak: (idx * 7 + 3) % 97 + 1,
+      streak: plain ? 0 : (idx * 7 + 3) % 97 + 1,
       chat: true,
       avatar: 'https://p3.douyinpic.com/aweme/100x100/' + idx + '.jpeg'
     };
@@ -89,7 +90,7 @@
       html += '<div class="conversationConversationItemwrapper" data-idx="' + i + '" data-chat="' + (c.chat ? '1' : '0') + '" style="top:' + (i * ROW_H) + 'px">'
         + '<img src="' + c.avatar + '" alt="">'
         + '<div class="conversationConversationItemtitle">' + escapeHtml(c.name) + '</div>'
-        + '<span class="TagNextToTitle"><span class="abcstreak ' + (i === 0 ? 'commonStreaknormalText' : '') + '">🔥' + c.streak + '天</span></span></div>';
+        + '<span class="TagNextToTitle">' + (c.streak > 0 ? '<span class="abcstreak ' + (i === 0 ? 'commonStreaknormalText' : '') + '">🔥' + c.streak + '天</span>' : '') + '</span></div>';
     }
     spacer.innerHTML = html;
   }

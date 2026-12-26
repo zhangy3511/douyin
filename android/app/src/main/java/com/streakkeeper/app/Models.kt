@@ -10,7 +10,7 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 import kotlin.random.Random
 
-/** 一位从抖音私信列表同步来的好友（火花好友）。 */
+/** 一位从抖音私信列表同步来的好友（是否带火花都算，统一可勾选发送）。 */
 data class Friend(
     val name: String,
     val streak: Int = 0,
@@ -172,7 +172,6 @@ data class AppUi(
     val loginNeeded: Boolean = false,
 ) {
     val selectedCount: Int get() = friends.count { it.selected }
-    val selectedStreakFriends: Int get() = friends.count { it.selected && it.streak > 0 }
 }
 
 /** 纯逻辑：时间、随机延迟、文案、今日是否已续。不依赖 Android，可直接单测。 */

@@ -61,7 +61,7 @@ fun FriendsScreen(
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
                 Text("好友", color = FkTextMain, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("从抖音私信列表同步，勾选要自动续火花的人", color = FkTextSecondary, fontSize = 12.sp)
+                Text("从抖音私信列表同步全部好友，勾选后自动发消息；不限是否有火花", color = FkTextSecondary, fontSize = 12.sp)
             }
             TextButton(onClick = onSync, enabled = !busy && ui.engineAttached) {
                 Icon(Icons.Rounded.Sync, contentDescription = null, tint = if (busy) FkTextTertiary else FkFlame, modifier = Modifier.size(18.dp))
@@ -90,7 +90,7 @@ fun FriendsScreen(
                 Text(if (ui.syncing) "正在读取抖音私信列表…" else "还没有好友", color = FkTextMain, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "先在首页（或右上角）点「登录抖音」完成扫码，再点「同步」从抖音私信列表读取好友与火花天数。同步不会发送任何消息。",
+                    "先在首页（或右上角）点「登录抖音」完成扫码，再点「同步」从抖音私信列表读取全部好友（有没有火花都会列出）。同步不会发送任何消息。",
                     color = FkTextSecondary, fontSize = 12.sp, lineHeight = 18.sp,
                 )
                 Spacer(Modifier.height(12.dp))
@@ -159,7 +159,7 @@ private fun FriendRow(
                     if (friend.streak > 0) {
                         Pill("🔥 ${friend.streak}天", FkFlame, Color(0xFFFFE9DA))
                     } else {
-                        Pill("暂无火花", FkTextTertiary, FkSoftFill)
+                        Pill("好友", FkTextSecondary, FkSoftFill)
                     }
                 }
                 Spacer(Modifier.height(3.dp))

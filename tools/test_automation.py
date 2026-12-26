@@ -119,6 +119,15 @@ def main() -> int:
             bubble = page.locator("#msgs .bubble", has_text="早安，今天也要续火").count()
             check("切换好友并发送", r.get("ok") is True and header == "阿凯" and bubble >= 1, f"header={header} {r}")
 
+            # 3b) 普通好友（没有火花标识）同样可以正常发送 —— 不要求是火花好友
+            plain = next((x for x in items if x["streak"] == 0 and x["name"].startswith("好友")), None)
+            check("无火花好友也被同步列出", bool(plain), str(plain))
+            plain_name = plain["name"] if plain else "好友011"
+            r = api(page, "sendTo", {"name": plain_name, "message": "普通好友也续上"})
+            header = page.locator("#chatHeader").inner_text()
+            bubble = page.locator("#msgs .bubble", has_text="普通好友也续上").count()
+            check("无火花好友也能正常发送", r.get("ok") is True and header == plain_name and bubble >= 1, f"name={plain_name} header={header} {r}")
+
             # 4) 搜索兜底（不在会话列表里的好友）
             t0 = time.time()
             r = api(page, "sendTo", {"name": "只搜得到A", "message": "搜索来的续火"})

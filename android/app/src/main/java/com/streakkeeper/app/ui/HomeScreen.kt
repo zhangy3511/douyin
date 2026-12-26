@@ -143,8 +143,8 @@ fun HomeScreen(
                                 !ui.settings.autoEnabled -> "自动续火已关闭"
                                 !ui.loggedIn || ui.loginNeeded -> "登录已失效，需要重新登录"
                                 total == 0 -> "还没有勾选要给谁续火"
-                                done >= total -> "今天的火花全部点亮 🔥"
-                                else -> "还有 ${total - done} 位好友等今天点亮"
+                                done >= total -> "今天选中的好友都已发送 🔥"
+                                else -> "还有 ${total - done} 位好友等今天发送"
                             },
                             color = Color.White,
                             fontSize = 15.sp,
@@ -152,7 +152,7 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "已勾选 $total 位 · 火花好友 ${ui.selectedStreakFriends} 位",
+                            "已勾选 $total 位 · 好友共 ${ui.friends.size} 位",
                             color = Color.White.copy(alpha = 0.9f),
                             fontSize = 12.sp,
                         )
